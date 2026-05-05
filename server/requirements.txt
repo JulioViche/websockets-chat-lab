@@ -1,1 +1,4 @@
-pip install Flask Flask-SocketIO eventlet Flask-Cors
+Flask
+flask-socketio
+eventlet
+Flask-Cors
