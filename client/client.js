@@ -29,7 +29,7 @@ const sendMessage = (message) => {
     process.exit(0);
   }
 
-  socket.emit("message", {
+  socket.emit("chat_message", {
     username,
     message,
     timestamp: new Date().toLocaleDateString(),
@@ -51,6 +51,7 @@ socket.on("connect", () => {
     username = name;
     socket.emit("set_username", { username });
     console.log(`Welcome, ${username}! You can start chatting now.`);
+    rl.setPrompt(">> ");
     rl.prompt();
   });
 });
@@ -89,10 +90,9 @@ rl.on("line", (input) => {
   if (message) {
     sendMessage(message);
   }
+  rl.prompt();
 }).on("close", () => {
   console.log("Exiting chat...");
   socket.disconnect();
   process.exit(0);
 });
-
-rl.setPrompt(">> ");

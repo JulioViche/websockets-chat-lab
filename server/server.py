@@ -9,7 +9,7 @@ app.config['SECRET_KEY'] = 'passwd'
 CORS(app)  # Habilitar CORS para permitir solicitudes desde el cliente
 
 socketio = SocketIO(app, cors_allowed_origins='*')  # Habilitar CORS para SocketIO
-usuarios_conectados = set()
+usuarios_conectados = {}
 
 @app.route('/')
 def index():
@@ -23,24 +23,24 @@ def handle_connect():
 def handle_set_username(data):
     username = data.get('username', 'Anónimo')
 
-    if (username in usuarios_conectados):
+    if username in usuarios_conectados.values():
         emit('username_error', {'error': 'El nombre de usuario ya está en uso.'})
         return
 
     usuarios_conectados[request.sid] = username
     emit('user_joined', {'username': username}, broadcast=True, include_self=False)
-    emit('user_joined', {'usuarios_conectados': list(usuarios_conectados)}, broadcast=True)
+    emit('users_list', {'users': list(usuarios_conectados.values())}, broadcast=True)
 
 @socketio.on('chat_message')
 def handle_chat_message(data):
     username = usuarios_conectados.get(request.sid, 'Anónimo')
     message = data.get('message', '')
-    datetime = data.get('datetime', '')  # Asegúrate de que el cliente envíe la fecha y hora en el formato correcto
+    timestamp = data.get('timestamp', '')  # Asegúrate de que el cliente envíe la fecha y hora en el formato correcto
     emit('chat_message',
         {
             'username': username,
             'message': message,
-            'sendedAt': datetime
+            'timestamp': timestamp
         },
         broadcast=True)
 
