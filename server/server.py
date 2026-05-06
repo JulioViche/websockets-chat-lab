@@ -48,7 +48,7 @@ def handle_chat_message(data):
 def handle_disconnect():
     username = usuarios_conectados.pop(request.sid, 'Anónimo')
     emit('user_left', {'username': username}, broadcast=True)
-    emit('user_left', {'usuarios_conectados': list(usuarios_conectados)}, broadcast=True)
+    emit('users_list', {'users': list(usuarios_conectados.values())}, broadcast=True)
     print(f'Usuario desconectado: {request.sid}')
 
 if __name__ == '__main__':
