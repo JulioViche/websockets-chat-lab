@@ -2,9 +2,8 @@ import { useState } from 'react';
 import useSocket from '../../hooks/useSocket';
 import Button from '../atoms/Button';
 import Input from '../atoms/Input';
-import Message from '../atoms/Message';
-import Timestamp from '../atoms/Timestamp';
 import Nickname from '../atoms/Nickname';
+import MessageBubble from '../molecules/MessageBubble';
 
 export default function Chat({ username }) {
   const { users, messages, sendMessage } = useSocket();
@@ -37,13 +36,15 @@ export default function Chat({ username }) {
                 {m.text}
               </div>
             ) : (
-              <div key={i} className="mb-2">
-                <div className="flex items-baseline gap-2">
-                  <strong>{m.username === username ? 'Tú' : m.username}</strong>
-                  <Timestamp time={m.timestamp} />
-                </div>
-                <Message text={m.message} />
-              </div>
+              <MessageBubble
+                key={i}
+                msg={{
+                  isMine: m.username === username,
+                  nickname: m.username,
+                  content: m.message,
+                  time: m.timestamp,
+                }}
+              />
             )
           )}
         </div>
