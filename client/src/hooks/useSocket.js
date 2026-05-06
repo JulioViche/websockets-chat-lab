@@ -8,8 +8,19 @@ export default function useSocket() {
   const [users, setUsers] = useState([]);
   const [messages, setMessages] = useState([]);
   const [usernameError, setUsernameError] = useState(null);
+  const [connectionError, setConnectionError] = useState(null);
+  const [isConnected, setIsConnected] = useState(socket.connected);
 
   useEffect(() => {
+    const handleConnect = () => {
+      setIsConnected(true);
+      setConnectionError(null);
+    };
+    const handleDisconnect = () => setIsConnected(false);
+    const handleConnectError = () => {
+      setIsConnected(false);
+      setConnectionError('No se pudo conectar con el servidor o la sala.');
+    };
     const handleUsersList = ({ users }) => setUsers(users || []);
     const handleChatMessage = (msg) => setMessages((m) => [...m, msg]);
     const handleUserJoined = ({ username }) =>
@@ -24,6 +35,9 @@ export default function useSocket() {
       ]);
     const handleUsernameError = ({ error }) => setUsernameError(error);
 
+    socket.on('connect', handleConnect);
+    socket.on('disconnect', handleDisconnect);
+    socket.on('connect_error', handleConnectError);
     socket.on('users_list', handleUsersList);
     socket.on('chat_message', handleChatMessage);
     socket.on('user_joined', handleUserJoined);
@@ -41,7 +55,13 @@ export default function useSocket() {
 
   const setUsername = (username) => {
     setUsernameError(null);
+    setConnectionError(null);
     socket.emit('set_username', { username });
+  };
+
+  const clearErrors = () => {
+    setUsernameError(null);
+    setConnectionError(null);
   };
 
   const sendMessage = (message) => {
@@ -50,5 +70,15 @@ export default function useSocket() {
     // Do not append optimistically here to avoid duplicates — rely on server broadcast
   };
 
-  return { socket, users, messages, setUsername, sendMessage, usernameError };
+  return {
+    socket,
+    users,
+    messages,
+    setUsername,
+    sendMessage,
+    usernameError,
+    connectionError,
+    isConnected,
+    clearErrors,
+  };
 }
