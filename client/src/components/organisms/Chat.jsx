@@ -39,7 +39,7 @@ export default function Chat({ username }) {
             ) : (
               <div key={i} className="mb-2">
                 <div className="flex items-baseline gap-2">
-                  <strong>{m.username}</strong>
+                  <strong>{m.username === username ? 'Tú' : m.username}</strong>
                   <Timestamp time={m.timestamp} />
                 </div>
                 <Message text={m.message} />

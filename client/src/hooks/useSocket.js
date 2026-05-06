@@ -47,15 +47,7 @@ export default function useSocket() {
   const sendMessage = (message) => {
     const payload = { message, timestamp: new Date().toISOString() };
     socket.emit('chat_message', payload);
-    // optimistic append (server will broadcast back to all clients)
-    setMessages((m) => [
-      ...m,
-      {
-        username: 'Tú',
-        message: payload.message,
-        timestamp: payload.timestamp,
-      },
-    ]);
+    // Do not append optimistically here to avoid duplicates — rely on server broadcast
   };
 
   return { socket, users, messages, setUsername, sendMessage, usernameError };
