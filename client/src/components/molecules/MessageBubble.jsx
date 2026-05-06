@@ -2,8 +2,22 @@ import Nickname from '../atoms/Nickname';
 import Message from '../atoms/Message';
 import Timestamp from '../atoms/Timestamp';
 
+const formatTime = (isoString) => {
+  if (!isoString) return '';
+  try {
+    const date = new Date(isoString);
+    return date.toLocaleTimeString('es-AR', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  } catch {
+    return isoString;
+  }
+};
+
 const MessageBubble = ({ msg }) => {
   const { isMine, nickname, content, time } = msg;
+  const formattedTime = formatTime(time);
 
   return (
     <div className={`flex flex-col ${isMine ? 'items-end' : 'items-start'}`}>
@@ -20,7 +34,7 @@ const MessageBubble = ({ msg }) => {
         {content && <Message text={content} />}
       </div>
 
-      <Timestamp time={time} />
+      <Timestamp time={formattedTime} />
     </div>
   );
 };
