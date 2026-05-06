@@ -30,6 +30,7 @@ def handle_set_username(data):
     usuarios_conectados[request.sid] = username
     emit('user_joined', {'username': username}, broadcast=True, include_self=False)
     emit('users_list', {'users': list(usuarios_conectados.values())}, broadcast=True)
+    print(f'Usuario {username} se ha unido al chat.')
 
 @socketio.on('chat_message')
 def handle_chat_message(data):
@@ -43,6 +44,7 @@ def handle_chat_message(data):
             'timestamp': timestamp
         },
         broadcast=True)
+    print(f'{username}: {message} ({timestamp})')
 
 @socketio.on('disconnect')
 def handle_disconnect():
