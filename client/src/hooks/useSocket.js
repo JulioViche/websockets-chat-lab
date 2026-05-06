@@ -45,6 +45,9 @@ export default function useSocket() {
     socket.on('username_error', handleUsernameError);
 
     return () => {
+      socket.off('connect', handleConnect);
+      socket.off('disconnect', handleDisconnect);
+      socket.off('connect_error', handleConnectError);
       socket.off('users_list', handleUsersList);
       socket.off('chat_message', handleChatMessage);
       socket.off('user_joined', handleUserJoined);

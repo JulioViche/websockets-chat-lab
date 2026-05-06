@@ -19,7 +19,7 @@ function App() {
       return;
     }
 
-    if (users.includes(pendingUser)) {
+    if (users.length > 0) {
       setCurrentUser(pendingUser);
       setRoomError(null);
       setPendingUser(null);
@@ -89,7 +89,9 @@ function App() {
         <Loader text={`Conectando a la sala como ${pendingUser}...`} />
       )}
 
-      {view === 'chat' && currentUser && <Chat username={currentUser} />}
+      {view === 'chat' && currentUser && (
+        <Chat username={currentUser} users={users} />
+      )}
 
       {view === 'error' && (
         <ErrorTemplate
